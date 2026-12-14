@@ -1,21 +1,4 @@
-/* @import file mein sabse upar hona chahiye */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-
-/* ===== Theme: colors yahan se badlein ===== */
-:root {
-    --bg-1: #4f46e5;
-    --bg-2: #7c3aed;
-    --bg-3: #2e1065;
-    --accent: #67e8f9;
-    --text: #ffffff;
-    --text-soft: rgba(255, 255, 255, 0.72);
-    --glass: rgba(255, 255, 255, 0.1);
-    --glass-strong: rgba(255, 255, 255, 0.17);
-    --line: rgba(255, 255, 255, 0.2);
-    --radius: 14px;
-}
-
-/* ===== Reset & Typography ===== */
+/* Reset & Typography */
 * {
     margin: 0;
     padding: 0;
@@ -24,36 +7,35 @@
 }
 
 body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-size: 200% 200%;
+    animation: gradientBG 10s ease infinite;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    min-height: 100dvh;
-    padding: 12px;
-    color: var(--text);
-    background: linear-gradient(135deg, var(--bg-1), var(--bg-2), var(--bg-3));
-    background-size: 200% 200%;
-    animation: gradientBG 14s ease infinite;
-    overflow-x: hidden;
+    color: #fff;
+    overflow: hidden; /* Screen shake/zoom rokne ke liye */
 }
 
 @keyframes gradientBG {
-    0%, 100% { background-position: 0% 50%; }
+    0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
 }
 
-/* ===== Glass Container ===== */
+/* 🌟 GLASSMORPHISM CONTAINER 🌟 */
 .container {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    border-radius: 20px;
+    padding: 25px;
     width: 450px;
-    max-width: 100%;
-    padding: 26px;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    backdrop-filter: blur(20px) saturate(140%);
-    border: 1px solid var(--line);
-    border-radius: 24px;
-    box-shadow: 0 24px 60px rgba(15, 5, 50, 0.45),
-                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    max-width: 95%;
+    transition: all 0.3s ease;
 }
 
 .hidden {
@@ -61,269 +43,208 @@ body {
 }
 
 h2 {
-    margin-bottom: 22px;
     text-align: center;
-    font-size: 24px;
+    margin-bottom: 20px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
 }
 
-/* ===== Inputs ===== */
+/* 🌟 INPUT FIX: Zoom rokne ke liye font 16px kiya gaya hai 🌟 */
 input {
     width: 100%;
+    padding: 12px 15px;
     margin-bottom: 12px;
-    padding: 13px 16px;
-    background: rgba(20, 8, 60, 0.28);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    color: var(--text);
-    font-size: 16px; /* 16px se mobile par auto-zoom nahi hota */
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    color: #000; /* Input text black rakha hai visibility ke liye */
+    font-size: 16px; /* CRITICAL: 16px prevents auto-zoom on iOS/Android */
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    transition: 0.3s;
 }
 
 input::placeholder {
-    color: rgba(255, 255, 255, 0.6);
-}
-
-input:focus {
-    background: rgba(20, 8, 60, 0.42);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.25);
+    color: rgba(255, 255, 255, 0.7);
 }
 
 #chat-id-input {
+    font-weight: bolder;
     font-family: monospace;
-    font-weight: bold;
-    letter-spacing: 1.5px;
+    letter-spacing: 1px;
 }
 
-/* ===== Buttons ===== */
+input:focus {
+    background: rgba(255, 255, 255, 0.25);
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* Buttons */
 button {
     width: 100%;
-    padding: 13px;
+    padding: 12px;
     border: none;
-    border-radius: var(--radius);
-    color: var(--text);
+    border-radius: 10px;
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.15s, filter 0.2s, box-shadow 0.2s, background 0.2s;
-}
-
-button:hover {
-    filter: brightness(1.1);
-}
-
-button:active {
-    transform: scale(0.97);
-}
-
-button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.btn-primary {
-    background: linear-gradient(135deg, #0ea5e9, #2563eb);
-    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.45);
-}
-
-.btn-secondary {
-    margin-bottom: 10px;
-    background: var(--glass-strong);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.leave-btn {
-    width: auto;
-    padding: 6px 16px;
-    background: rgba(244, 63, 94, 0.18);
-    border: 1px solid rgba(253, 164, 175, 0.55);
-    border-radius: 50px;
-    color: #fecdd3;
-    font-size: 13px;
-}
-
-.leave-btn:hover {
-    background: #e11d48;
+    transition: 0.3s;
     color: #fff;
 }
 
-/* ===== Chat Header ===== */
+.btn-primary {
+    background: linear-gradient(135deg, #4295ed, #0072ff);
+    box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+}
+
+.btn-secondary {
+    background: rgba(239, 78, 78, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    margin-bottom: 10px;
+}
+
+/* 🌟 LEAVE BUTTON: Optimized for Glass Look 🌟 */
+.leave-btn {
+    width: auto;
+    padding: 6px 15px;
+    background: rgba(255, 75, 43, 0.2);
+    border: 1px solid rgba(255, 75, 43, 0.5);
+    color: #ff8a75;
+    border-radius: 50px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.leave-btn:hover {
+    background: rgba(255, 75, 43, 0.8);
+    color: #fff;
+}
+
+/* Chat Screen Specifics */
 .chat-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
 }
 
 #display-chat-id {
-    color: var(--accent);
-    font-weight: 700;
+    font-weight: bold;
+    color: #00e5ff;
     letter-spacing: 1px;
 }
 
-/* ===== Messages ===== */
+/* Messages Container */
 #messages-container {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    height: 360px;
-    margin-bottom: 14px;
-    padding: 4px 6px 4px 0;
+    height: 350px;
     overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-}
-
-.message {
     display: flex;
     flex-direction: column;
-    flex-shrink: 0;
-    width: fit-content;
-    min-width: 110px;
-    max-width: 85%;
-    padding: 10px 14px;
-    border-radius: 18px;
-    font-size: 14px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-    box-shadow: 0 4px 12px rgba(15, 5, 50, 0.2);
-    animation: messageIn 0.25s ease-out;
+    gap: 12px;
+    padding-right: 5px;
+    margin-bottom: 15px;
 }
 
-@keyframes messageIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+/* Scrollbar */
+#messages-container::-webkit-scrollbar { width: 4px; }
+#messages-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
+
+/* Messages Bubbles */
+.message {
+    padding: 10px 15px;
+    border-radius: 15px;
+    max-width: 85%; 
+    width: fit-content; 
+    word-break: break-word; 
+    overflow-wrap: break-word; 
+    font-size: 14px;
+    position: relative;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column; 
+    transition: transform 0.2s ease;
 }
 
 .message.mine {
+    min-width: 100px;
+    background: linear-gradient(135deg, #b35f82, #88558e);
     align-self: flex-end;
-    background: linear-gradient(135deg, #db2777, #9333ea);
-    border-bottom-right-radius: 4px;
+    border-bottom-right-radius: 2px;
+    color: #ffffff;
 }
 
 .message.other {
+    min-width: 100px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     align-self: flex-start;
-    background: var(--glass-strong);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-bottom-left-radius: 4px;
+    border-bottom-left-radius: 2px;
+    color: #fff; 
 }
 
 .message strong {
     display: block;
-    margin-bottom: 2px;
-    color: var(--accent);
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.message.mine strong {
-    color: #fce7f3;
-}
-
-/* ===== Reply Preview ===== */
-.reply-content {
-    margin-bottom: 8px;
-    padding: 6px 10px;
-    background: rgba(15, 5, 50, 0.25);
-    border-left: 3px solid var(--accent);
-    border-radius: 8px;
-    font-size: 0.85em;
-}
-
-.reply-content small {
-    display: block;
-    color: var(--accent);
-    font-weight: 600;
-}
-
-.msg-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 14px;
-    margin-top: 6px;
-    color: var(--text-soft);
     font-size: 11px;
-    cursor: pointer;
+    margin-bottom: 4px;
+    opacity: 0.9;
+    text-transform: uppercase;
+    color: #00e5ff;
 }
 
-.msg-actions > *:hover {
-    color: #fff;
-    text-decoration: underline;
-}
-
-/* ===== Input Area ===== */
 .input-area {
     display: flex;
-    gap: 8px;
+    gap: 10px;
 }
 
 .input-area input {
-    flex: 1;
-    min-width: 0; /* chhoti screen par button bahar nahi jayega */
     margin: 0;
-    border-radius: 50px;
+    flex: 1;
 }
 
 .input-area button {
     width: auto;
-    padding: 0 22px;
-    border-radius: 50px;
+    padding: 0 20px;
 }
 
-/* ===== Mobile: full screen ===== */
+/* WhatsApp Style Reply in Message */
+.reply-content {
+    background: rgba(0, 0, 0, 0.15);
+    border-left: 3px solid #00c6ff;
+    padding: 5px 8px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.reply-content small {
+    color: #00e5ff;
+    font-weight: bold;
+    display: block;
+}
+
+.msg-actions {
+    display: flex;
+    gap: 15px;
+    font-size: 10px;
+    margin-top: 8px;
+    opacity: 0.6;
+    cursor: pointer;
+}
+
+/* Media Query for Mobile */
 @media (max-width: 480px) {
-    body {
-        display: block;
-        padding: 0;
-    }
-
     .container {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
+        padding: 15px;
         width: 100%;
-        max-width: 100%;
-        height: 100vh;
-        height: 100dvh;
-        padding: 14px;
-        padding-top: calc(14px + env(safe-area-inset-top, 0px));
-        padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-        border: none;
-        border-radius: 0;
-        box-shadow: none;
+        max-width: 95%;
     }
-
-    /* Chat screen wala div poori height lega */
-    .container :has(> #messages-container) {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        min-height: 0;
-    }
-
-    /* Messages bachi hui saari jagah bharenge */
     #messages-container {
-        flex: 1;
-        height: auto;
-        min-height: 0;
+        height: 60vh; /* Adjusts based on mobile screen */
     }
-
     .message {
         max-width: 90%;
-    }
-}
-
-/* Jinhe animation pasand nahi (system setting) */
-@media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
     }
 }
