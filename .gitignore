@@ -1,2 +1,29 @@
-firebase.js
+# Dependencies
+node_modules/
+
+# Secrets / environment variables
+.env
+.env.*
+!.env.example
+
+# Vercel
 .vercel
+
+# Build output
+dist/
+build/
+.next/
+out/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Keep off GitHub (still deployed through Vercel CLI)
+Firebase.js

@@ -2,23 +2,31 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Chat-App</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
     <link rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/9374/9374926.png" type="image/x-icon">
 </head>
 <body>
 
     <div id="setup-screen" class="container">
-        <h2>Create Chat</h2>
-        <input type="text" id="username" placeholder="Enter your Name (e.g., Rahul)" required>
+        <div class="hero">
+            <h1>Chat-App</h1>
+            <p>Hi, are you available to chat?</p>
+           <div class="demo" aria-hidden="true">
+                <span>Hey, do you have a minute? 👀</span>
+                <span>Yes, let’s get started.</span>
+            </div>
+        </div>
+
         
-        <input type="text" id="chat-id-input" placeholder="Enter Secret Chat ID (e.g., ROOM123)" required>
-        <button id="generate-id-btn" class="btn-secondary">Generate ChatID</button>
-        
-        <button id="join-btn" class="btn-primary">Join Chat</button>
+        <div class="join-form">
+            <h2>Join a chat</h2>
+            <input type="text" id="username" placeholder="Your name" maxlength="30">
+            <input type="text" id="chat-id-input" placeholder="Secret Chat ID" maxlength="30">
+            <button id="generate-id-btn" class="btn-secondary">Generate Chat ID</button>
+            <button id="join-btn" class="btn-primary">Join Chat</button>
+        </div>
     </div>
 
     <div id="chat-screen" class="container hidden">
@@ -26,16 +34,20 @@
             <div>Chat ID: <span id="display-chat-id"></span></div>
             <button id="leave-btn" class="leave-btn">Leave</button>
         </div>
-        
-        <div id="messages-container">
-            </div>
-        
+
+        <div id="messages-container"></div>
+
+        <div id="reply-bar" class="reply-bar hidden">
+            <span id="reply-text"></span>
+            <button id="cancel-reply" aria-label="Cancel reply">✕</button>
+        </div>
+
         <div class="input-area">
-            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off">
+            <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" maxlength="1000">
             <button id="send-btn" class="btn-primary">Send</button>
         </div>
     </div>
 
-    <script type="module" src="app.js"></script>
+    <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,250 +1,315 @@
-/* Reset & Typography */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Poppins', sans-serif;
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+:root {
+    --page: #dbe6f6;
+    --panel: #ffffff;
+    --soft: #f4f7fb;
+    --line: #dde4ee;
+    --accent: #2563eb;
+    --text: #172033;
+    --muted: #64748b;
+    --gap: 24px; /* space around the screen (laptop) */
 }
 
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
 body {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    background-size: 200% 200%;
-    animation: gradientBG 10s ease infinite;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    color: #fff;
-    overflow: hidden; /* Screen shake/zoom rokne ke liye */
+    min-height: 100dvh;
+    padding: var(--gap);
+    background: var(--page);
+    color: var(--text);
 }
 
-@keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-/* 🌟 GLASSMORPHISM CONTAINER 🌟 */
 .container {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    width: 100%;
+    background: var(--panel);
     border-radius: 20px;
-    padding: 25px;
-    width: 450px;
-    max-width: 95%;
-    transition: all 0.3s ease;
+    box-shadow: 0 16px 40px rgba(30, 58, 110, 0.15);
+    overflow: hidden;
 }
 
-.hidden {
-    display: none !important;
-}
+.hidden { display: none !important; }
 
-h2 {
-    text-align: center;
-    margin-bottom: 20px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
-}
+/* ===== Join screen ===== */
+#setup-screen { max-width: 420px; padding: 32px 24px; }
 
-/* 🌟 INPUT FIX: Zoom rokne ke liye font 16px kiya gaya hai 🌟 */
+h2 { margin-bottom: 24px; text-align: center; font-weight: 600; }
+
 input {
     width: 100%;
-    padding: 12px 15px;
     margin-bottom: 12px;
-    background: rgba(255, 255, 255, 0.15);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    color: #000; /* Input text black rakha hai visibility ke liye */
-    font-size: 16px; /* CRITICAL: 16px prevents auto-zoom on iOS/Android */
+    padding: 12px 16px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    color: var(--text);
+    font-size: 16px; /* prevents auto-zoom on mobile */
     outline: none;
-    transition: 0.3s;
 }
 
-input::placeholder {
-    color: rgba(255, 255, 255, 0.7);
-}
+input::placeholder { color: var(--muted); }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+#chat-id-input { font-family: monospace; letter-spacing: 1px; }
 
-#chat-id-input {
-    font-weight: bolder;
-    font-family: monospace;
-    letter-spacing: 1px;
-}
-
-input:focus {
-    background: rgba(255, 255, 255, 0.25);
-    border-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
-}
-
-/* Buttons */
 button {
     width: 100%;
     padding: 12px;
     border: none;
-    border-radius: 10px;
-    font-size: 16px;
+    border-radius: 12px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.3s;
-    color: #fff;
 }
 
-.btn-primary {
-    background: linear-gradient(135deg, #4295ed, #0072ff);
-    box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+button:hover { filter: brightness(0.94); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { margin-bottom: 10px; background: #e8efff; color: var(--accent); }
+
+/* ===== Chat screen ===== */
+#chat-screen {
+    display: flex;
+    flex-direction: column;
+    max-width: 1100px;
+    height: calc(100vh - (2 * var(--gap)));
+    height: calc(100dvh - (2 * var(--gap)));
 }
 
-.btn-secondary {
-    background: rgba(239, 78, 78, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    margin-bottom: 10px;
-}
-
-/* 🌟 LEAVE BUTTON: Optimized for Glass Look 🌟 */
-.leave-btn {
-    width: auto;
-    padding: 6px 15px;
-    background: rgba(255, 75, 43, 0.2);
-    border: 1px solid rgba(255, 75, 43, 0.5);
-    color: #ff8a75;
-    border-radius: 50px;
-    font-size: 13px;
-    box-shadow: none;
-}
-
-.leave-btn:hover {
-    background: rgba(255, 75, 43, 0.8);
-    color: #fff;
-}
-
-/* Chat Screen Specifics */
 .chat-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    padding-bottom: 10px;
-    margin-bottom: 15px;
-}
-
-#display-chat-id {
-    font-weight: bold;
-    color: #00e5ff;
-    letter-spacing: 1px;
-}
-
-/* Messages Container */
-#messages-container {
-    height: 350px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-right: 5px;
-    margin-bottom: 15px;
-}
-
-/* Scrollbar */
-#messages-container::-webkit-scrollbar { width: 4px; }
-#messages-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 10px; }
-
-/* Messages Bubbles */
-.message {
-    padding: 10px 15px;
-    border-radius: 15px;
-    max-width: 85%; 
-    width: fit-content; 
-    word-break: break-word; 
-    overflow-wrap: break-word; 
-    font-size: 14px;
-    position: relative;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-    display: flex;
-    flex-direction: column; 
-    transition: transform 0.2s ease;
-}
-
-.message.mine {
-    min-width: 100px;
-    background: linear-gradient(135deg, #b35f82, #88558e);
-    align-self: flex-end;
-    border-bottom-right-radius: 2px;
-    color: #ffffff;
-}
-
-.message.other {
-    min-width: 100px;
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    align-self: flex-start;
-    border-bottom-left-radius: 2px;
-    color: #fff; 
-}
-
-.message strong {
-    display: block;
-    font-size: 11px;
-    margin-bottom: 4px;
-    opacity: 0.9;
-    text-transform: uppercase;
-    color: #00e5ff;
-}
-
-.input-area {
-    display: flex;
     gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
 }
 
-.input-area input {
-    margin: 0;
-    flex: 1;
-}
+#display-chat-id { color: var(--accent); font-size: 16px; font-weight: 600; letter-spacing: 1px; }
 
-.input-area button {
+.leave-btn {
     width: auto;
-    padding: 0 20px;
+    padding: 7px 16px;
+    background: #feecec;
+    border-radius: 50px;
+    color: #c81e1e;
+    font-size: 13px;
 }
 
-/* WhatsApp Style Reply in Message */
+#messages-container {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 18px;
+    background: var(--soft);
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.message {
+    flex-shrink: 0;
+    width: fit-content;
+    min-width: 130px;
+    max-width: 65%;
+    padding: 9px 14px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    touch-action: pan-y;
+    transition: transform 0.15s;
+}
+
+.message.mine { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.message.other { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.message strong { display: block; color: var(--accent); font-size: 12px; font-weight: 600; }
+.message.mine strong { display: none; }
+
 .reply-content {
-    background: rgba(0, 0, 0, 0.15);
-    border-left: 3px solid #00c6ff;
-    padding: 5px 8px;
-    margin-bottom: 8px;
-    border-radius: 4px;
-    font-size: 0.85em;
+    margin-bottom: 6px;
+    padding: 5px 9px;
+    background: rgba(100, 116, 139, 0.12);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    font-size: 12px;
 }
 
-.reply-content small {
-    color: #00e5ff;
-    font-weight: bold;
-    display: block;
-}
+.message.mine .reply-content { background: rgba(255, 255, 255, 0.18); border-left-color: #fff; }
+.reply-content small { display: block; font-weight: 600; }
 
 .msg-actions {
     display: flex;
-    gap: 15px;
-    font-size: 10px;
-    margin-top: 8px;
-    opacity: 0.6;
+    justify-content: flex-end;
+    gap: 14px;
+    margin-top: 4px;
+    opacity: 0.75;
+    font-size: 11px;
     cursor: pointer;
 }
 
-/* Media Query for Mobile */
-@media (max-width: 480px) {
-    .container {
-        padding: 15px;
-        width: 100%;
-        max-width: 95%;
-    }
-    #messages-container {
-        height: 60vh; /* Adjusts based on mobile screen */
-    }
-    .message {
-        max-width: 90%;
-    }
+/* ===== Reply bar + input ===== */
+.reply-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #e8efff;
+    border-left: 4px solid var(--accent);
+    font-size: 13px;
 }
+
+.reply-bar span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.reply-bar button { width: auto; padding: 2px 8px; background: transparent; color: var(--text); }
+
+.input-area { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+.input-area input { flex: 1; min-width: 0; margin: 0; border-radius: 50px; }
+.input-area button { width: auto; padding: 0 22px; border-radius: 50px; }
+
+/* ===== Phone ===== */
+@media (max-width: 767px) {
+    :root { --gap: 10px; }
+
+    .container { border-radius: 18px; }
+    .chat-header { padding: 12px 14px; }
+    #messages-container { padding: 12px; }
+    .message { max-width: 85%; font-size: 15px; }
+    .msg-actions { gap: 18px; font-size: 12px; }
+    .input-area { gap: 6px; padding: 9px; }
+    .input-area button { padding: 0 18px; }
+}
+
+/* ===== WhatsApp-style bubbles ===== */
+#messages-container { gap: 10px; }
+.message.mine + .message.other,
+.message.other + .message.mine { margin-top: 10px; }
+
+.message {
+    position: relative;
+    display: flow-root;
+    min-width: 0;
+    padding: 7px 12px 6px;
+    border-radius: 12px;
+    -webkit-touch-callout: none;
+}
+
+.message.mine { border-top-right-radius: 3px; border-bottom-right-radius: 12px; }
+.message.other { border-top-left-radius: 3px; border-bottom-left-radius: 12px; }
+.message > p { display: inline; white-space: pre-wrap; }
+.msg-time { float: right; margin: 7px -3px 0 10px; font-size: 10px; line-height: 14px; opacity: 0.7; }
+
+/* Laptop: show arrow on mouse hover */
+.msg-arrow {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 24px;
+    padding: 0;
+    background: inherit;
+    border-radius: 50%;
+    color: inherit;
+    opacity: 0;
+}
+
+.message.mine .msg-arrow { background: var(--accent); }
+.message.other .msg-arrow { background: var(--panel); }
+.message:hover .msg-arrow, .msg-arrow:focus-visible { opacity: 1; }
+
+@media (hover: none) {
+    .message { -webkit-user-select: none; user-select: none; }
+    .msg-arrow { display: none; }
+}
+
+.msg-menu {
+    position: fixed;
+    z-index: 20;
+    min-width: 190px;
+    padding: 6px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+}
+
+.msg-menu button { display: block; padding: 10px 12px; background: var(--panel); color: var(--text); font-weight: 500; text-align: left; }
+.msg-menu button.danger { color: #c81e1e; }
+
+/* ===== Join screen: phone ===== */
+#setup-screen {
+    display: flex;
+    flex-direction: column;
+    max-width: 880px;
+    min-height: calc(100vh - (2 * var(--gap)));
+    min-height: calc(100dvh - (2 * var(--gap)));
+    padding: 0;
+}
+
+.hero {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    padding: 32px 24px;
+    background: linear-gradient(160deg, #2563eb, #1e3a8a);
+    color: #fff;
+}
+
+.hero h1 { font-size: 34px; font-weight: 600; line-height: 1.2; }
+.hero > p { margin-top: 8px; max-width: 30ch; opacity: 0.85; }
+
+.demo { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
+.demo span { width: fit-content; padding: 9px 14px; border-radius: 14px 14px 14px 3px; background: rgba(255, 255, 255, 0.16); font-size: 14px; }
+.demo span + span { align-self: flex-end; border-radius: 14px 14px 3px 14px; background: #fff; color: #1e3a8a; }
+
+.join-form { padding: 24px 20px; }
+.join-form h2 { margin-bottom: 16px; text-align: left; font-size: 20px; }
+#chat-id-input::placeholder { font-family: 'Poppins', sans-serif; letter-spacing: normal; }
+
+/* ===== Join screen: laptop (two columns) ===== */
+@media (min-width: 768px) {
+    #setup-screen {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        min-height: 520px;
+    }
+
+    .hero { padding: 48px 40px; }
+    .join-form { align-self: center; padding: 48px 40px; }
+}
+
+/* ===== Bubble width: fits the message, like WhatsApp ===== */
+#messages-container .message {
+    width: fit-content;
+    min-width: 0;
+    max-width: min(80%, 520px);
+    padding: 6px 10px 6px 12px;
+}
+
+#messages-container .msg-time { margin-left: 12px; }
+
+/* ===== Read more ===== */
+.message > p.clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 8;
+    overflow: hidden;
+}
+
+.message > .read-more {
+    display: inline-block;
+    width: auto;
+    margin-top: 4px;
+    padding: 2px 0;
+    background: none;
+    color: var(--accent);
+    font-size: 13px;
+}
+
+.message.mine > .read-more { color: #fff; text-decoration: underline; }
