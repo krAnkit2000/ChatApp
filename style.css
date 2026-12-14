@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
-
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap');
 :root {
     --page: #dbe6f6;
     --panel: #ffffff;
@@ -240,8 +240,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .msg-menu button { display: block; padding: 10px 12px; background: var(--panel); color: var(--text); font-weight: 500; text-align: left; }
 .msg-menu button.danger { color: #c81e1e; }
-
-/* ===== Join screen: phone ===== */
+/* ===== Join screen: phone & 3D Vector Hero ===== */
 #setup-screen {
     display: flex;
     flex-direction: column;
@@ -252,24 +251,173 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 .hero {
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
     justify-content: center;
-    padding: 32px 24px;
-    background: linear-gradient(160deg, #2563eb, #1e3a8a);
+    padding: 36px 24px;
+    background: radial-gradient(circle at 15% 15%, #3b82f6 0%, #1d4ed8 45%, #172554 100%);
     color: #fff;
+    overflow: hidden;
+    perspective: 900px;
+    z-index: 1;
 }
 
-.hero h1 { font-size: 34px; font-weight: 600; line-height: 1.2; }
-.hero > p { margin-top: 8px; max-width: 30ch; opacity: 0.85; }
+/* 3D Vector Static Orbs & Rings */
+.hero::before {
+    content: "";
+    position: absolute;
+    top: -45px;
+    right: -45px;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #93c5fd, #2563eb 55%, #1e1b4b 100%);
+    box-shadow: 
+        0 20px 40px rgba(15, 23, 42, 0.45),
+        inset -8px -8px 18px rgba(0, 0, 0, 0.35),
+        inset 6px 6px 14px rgba(255, 255, 255, 0.55);
+    opacity: 0.85;
+    z-index: -1;
+}
 
-.demo { display: flex; flex-direction: column; gap: 8px; margin-top: 28px; }
-.demo span { width: fit-content; padding: 9px 14px; border-radius: 14px 14px 14px 3px; background: rgba(255, 255, 255, 0.16); font-size: 14px; }
-.demo span + span { align-self: flex-end; border-radius: 14px 14px 3px 14px; background: #fff; color: #1e3a8a; }
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: -55px;
+    left: -35px;
+    width: 150px;
+    height: 150px;
+    border-radius: 38px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+    transform: rotate(28deg);
+    z-index: -1;
+}
+
+/* 3D Extruded Heading */
+/* 1. Soft Warm Gold / Cream (Blue par sabse natural aur classy contrast) */
+.hero h1 {
+    font-size: 38px;
+    font-weight: 700;
+    color: #fde047; /* Soft Golden Yellow */
+    text-shadow: 0 4px 14px rgba(15, 23, 42, 0.45);
+}
+
+/* 2. Fresh Cyan / Aqua (Modern Tech Blue combination) */
+.hero h1 {
+    font-size: 38px;
+    font-weight: 700;
+    color: #f7f7f7e3;
+    text-shadow: 4px 1px 5px rgb(211 168 25);
+}
+
+/* 3. Ice Sky Blue (Subtle Monochrome combination) */
+.hero h1 {
+    font-size: 38px;
+    font-weight: 700;
+    color: #f7f7f7e3;
+    text-shadow: 4px 1px 5px rgb(211 168 25);
+}
+
+.hero > p {
+    margin-top: 8px;
+    max-width: 30ch;
+    color: #dbeafe;
+    opacity: 0.9;
+    font-size: 15px;
+}
+
+/* 3D Chat Demo Container */
+.demo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 32px;
+    transform-style: preserve-3d;
+}
+
+/* Small 3D Notification Badge Vector */
+.demo::before {
+    content: "";
+    position: absolute;
+    top: -16px;
+    right: 12px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #6ee7b7, #10b981 65%, #064e3b 100%);
+    box-shadow: 
+        0 8px 16px rgba(16, 185, 129, 0.45),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.7);
+    z-index: 2;
+}
+
+/* Incoming Bubble: 3D Frosted Glass Card */
+.demo span {
+    width: fit-content;
+    max-width: 85%;
+    padding: 11px 16px;
+    border-radius: 16px 16px 16px 4px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 
+        0 12px 24px rgba(15, 23, 42, 0.28),
+        0 3px 0 rgba(255, 255, 255, 0.15),
+        inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    transform: rotateY(7deg) rotateX(3deg);
+}
+
+/* Outgoing Bubble: 3D White Clay Pill */
+.demo span + span {
+    align-self: flex-end;
+    border-radius: 16px 16px 4px 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+    border: 1px solid #ffffff;
+    color: #1e3a8a;
+    font-weight: 600;
+    box-shadow: 
+        0 14px 28px rgba(15, 23, 42, 0.32),
+        0 4px 0 #bfdbfe,
+        inset 0 2px 2px #ffffff;
+    transform: rotateY(-7deg) rotateX(3deg);
+}
 
 .join-form { padding: 24px 20px; }
-.join-form h2 { margin-bottom: 16px; text-align: left; font-size: 20px; }
+
+.join-form h2 {
+    position: relative;
+    margin-bottom: 22px;
+    padding-bottom: 10px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    color: var(--text);
+}
+
+.join-form h2::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 0;
+    width: 30%;
+    height: 3.5px;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--accent), #60a5fa);
+}
+
+
+
 #chat-id-input::placeholder { font-family: 'Poppins', sans-serif; letter-spacing: normal; }
 
 /* ===== Join screen: laptop (two columns) ===== */
@@ -281,6 +429,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     }
 
     .hero { padding: 48px 40px; }
+    .hero h1 { font-size: 40px; }
     .join-form { align-self: center; padding: 48px 40px; }
 }
 

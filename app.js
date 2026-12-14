@@ -277,3 +277,21 @@ function showError(error) {
 }
 
 $('leave-btn').addEventListener('click', () => window.location.reload());
+
+// ----- Setup screen -----
+const generateIdBtn = $('generate-id-btn');
+
+// Jaise hi Secret Chat ID box mein kuch type ho, Generate button hide ho jaye
+chatIdInput.addEventListener('input', () => {
+    const hasText = chatIdInput.value.trim().length > 0;
+    generateIdBtn.classList.toggle('hidden', hasText);
+});
+
+generateIdBtn.addEventListener('click', () => {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789';
+    chatIdInput.value = Array.from({ length: 8 },
+        () => chars[Math.floor(Math.random() * chars.length)]).join('');
+    
+    // ID generate hone ke baad bhi Generate button hide ho jaye aur sirf Join Chat dikhe
+    generateIdBtn.classList.add('hidden');
+});
