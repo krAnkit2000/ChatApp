@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;800&display=swap');
+
 :root {
     --page: #dbe6f6;
     --panel: #ffffff;
@@ -8,10 +9,16 @@
     --accent: #2563eb;
     --text: #172033;
     --muted: #64748b;
-    --gap: 24px; /* space around the screen (laptop) */
+    --gap: 24px;
+    /* space around the screen (laptop) */
 }
 
-* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
 
 body {
     display: flex;
@@ -32,12 +39,21 @@ body {
     overflow: hidden;
 }
 
-.hidden { display: none !important; }
+.hidden {
+    display: none !important;
+}
 
 /* ===== Join screen ===== */
-#setup-screen { max-width: 420px; padding: 32px 24px; }
+#setup-screen {
+    max-width: 420px;
+    padding: 32px 24px;
+}
 
-h2 { margin-bottom: 24px; text-align: center; font-weight: 600; }
+h2 {
+    margin-bottom: 24px;
+    text-align: center;
+    font-weight: 600;
+}
 
 input {
     width: 100%;
@@ -47,13 +63,24 @@ input {
     border: 1px solid var(--line);
     border-radius: 12px;
     color: var(--text);
-    font-size: 16px; /* prevents auto-zoom on mobile */
+    font-size: 16px;
+    /* prevents auto-zoom on mobile */
     outline: none;
 }
 
-input::placeholder { color: var(--muted); }
-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
-#chat-id-input { font-family: monospace; letter-spacing: 1px; }
+input::placeholder {
+    color: var(--muted);
+}
+
+input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+#chat-id-input {
+    font-family: monospace;
+    letter-spacing: 1px;
+}
 
 button {
     width: 100%;
@@ -65,11 +92,25 @@ button {
     cursor: pointer;
 }
 
-button:hover { filter: brightness(0.94); }
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:hover {
+    filter: brightness(0.94);
+}
 
-.btn-primary { background: var(--accent); color: #fff; }
-.btn-secondary { margin-bottom: 10px; background: #e8efff; color: var(--accent); }
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: #fff;
+}
+
+.btn-secondary {
+    margin-bottom: 10px;
+    background: #e8efff;
+    color: var(--accent);
+}
 
 /* ===== Chat screen ===== */
 #chat-screen {
@@ -91,7 +132,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     font-size: 13px;
 }
 
-#display-chat-id { color: var(--accent); font-size: 16px; font-weight: 600; letter-spacing: 1px; }
+#display-chat-id {
+    color: var(--accent);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
 
 .leave-btn {
     width: auto;
@@ -128,10 +174,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     transition: transform 0.15s;
 }
 
-.message.mine { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
-.message.other { align-self: flex-start; background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-.message strong { display: block; color: var(--accent); font-size: 12px; font-weight: 600; }
-.message.mine strong { display: none; }
+.message.mine {
+    align-self: flex-end;
+    background: var(--accent);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+}
+
+.message.other {
+    align-self: flex-start;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-bottom-left-radius: 4px;
+}
+
+.message strong {
+    display: block;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.message.mine strong {
+    display: none;
+}
 
 .reply-content {
     margin-bottom: 6px;
@@ -142,8 +208,15 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     font-size: 12px;
 }
 
-.message.mine .reply-content { background: rgba(255, 255, 255, 0.18); border-left-color: #fff; }
-.reply-content small { display: block; font-weight: 600; }
+.message.mine .reply-content {
+    background: rgba(255, 255, 255, 0.18);
+    border-left-color: #fff;
+}
+
+.reply-content small {
+    display: block;
+    font-weight: 600;
+}
 
 .msg-actions {
     display: flex;
@@ -166,30 +239,292 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     font-size: 13px;
 }
 
-.reply-bar span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.reply-bar button { width: auto; padding: 2px 8px; background: transparent; color: var(--text); }
+.reply-bar span {
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
 
-.input-area { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-.input-area input { flex: 1; min-width: 0; margin: 0; border-radius: 50px; }
-.input-area button { width: auto; padding: 0 22px; border-radius: 50px; }
+.reply-bar button {
+    width: auto;
+    padding: 2px 8px;
+    background: transparent;
+    color: var(--text);
+}
+
+.input-area {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--line);
+}
+
+.input-area input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    border-radius: 50px;
+}
+
+.input-area button {
+    width: auto;
+    padding: 0 22px;
+    border-radius: 50px;
+}
+
+/* ===== Clean Input Bar with Inside Photo Icon ===== */
+.msg-input-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+.msg-input-wrap input {
+    width: 100%;
+    margin: 0;
+    padding-left: 16px;
+    padding-right: 44px;
+    border-radius: 50px;
+}
+
+.attach-icon-btn {
+    position: absolute;
+    right: 6px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+}
+
+.attach-icon-btn:hover {
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--accent);
+    filter: none;
+}
+
+/* ===== Photo Preview Footer (Caption + View Once '1' + Send) ===== */
+.preview-footer {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    background: linear-gradient(to top, rgba(9, 13, 22, 0.95), transparent);
+}
+
+.preview-caption-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 50px;
+    padding: 4px 6px 4px 16px;
+    backdrop-filter: blur(10px);
+}
+
+.preview-caption-wrap input {
+    flex: 1;
+    margin: 0;
+    padding: 6px 8px 6px 0;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.preview-caption-wrap input::placeholder {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.preview-caption-wrap input:focus {
+    box-shadow: none;
+}
+
+.vo-toggle-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: transparent;
+    border: 1.5px dashed rgba(255, 255, 255, 0.7);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.vo-toggle-btn.active {
+    background: #10b981;
+    border-color: #10b981;
+    border-style: solid;
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+}
+
+.preview-send-btn {
+    width: auto;
+    padding: 11px 22px;
+    border-radius: 50px;
+}
+
+/* ===== Normal Photo & View-Once Pill inside Chat ===== */
+.msg-photo {
+    display: block;
+    max-width: 240px;
+    max-height: 260px;
+    width: 100%;
+    margin: 4px 0 2px;
+    border-radius: 10px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.view-once-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 2px;
+    padding: 8px 14px;
+    border-radius: 50px;
+    background: rgba(0, 0, 0, 0.14);
+    border: 1px dashed currentColor;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.message.other .view-once-pill {
+    background: #eff6ff;
+    color: var(--accent);
+}
+
+.view-once-pill .vo-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.view-once-pill.opened {
+    opacity: 0.6;
+    border-style: solid;
+    cursor: default;
+}
+
+/* ===== Fullscreen Photo Modals ===== */
+.photo-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(9, 13, 22, 0.96);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.photo-modal-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    color: #fff;
+    font-size: 14px;
+}
+
+.photo-modal-bar button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}
+
+#photo-modal-img,
+#preview-modal-img {
+    max-width: 100%;
+    max-height: 76vh;
+    border-radius: 12px;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+
+
+
 
 /* ===== Phone ===== */
 @media (max-width: 767px) {
-    :root { --gap: 10px; }
+    :root {
+        --gap: 10px;
+    }
 
-    .container { border-radius: 18px; }
-    .chat-header { padding: 12px 14px; }
-    #messages-container { padding: 12px; }
-    .message { max-width: 85%; font-size: 15px; }
-    .msg-actions { gap: 18px; font-size: 12px; }
-    .input-area { gap: 6px; padding: 9px; }
-    .input-area button { padding: 0 18px; }
+    .container {
+        border-radius: 18px;
+    }
+
+    .chat-header {
+        padding: 12px 14px;
+    }
+
+    #messages-container {
+        padding: 12px;
+    }
+
+    .message {
+        max-width: 85%;
+        font-size: 15px;
+    }
+
+    .msg-actions {
+        gap: 18px;
+        font-size: 12px;
+    }
+
+    .input-area {
+        gap: 6px;
+        padding: 9px;
+    }
+
+    .input-area button {
+        padding: 0 18px;
+    }
 }
 
 /* ===== WhatsApp-style bubbles ===== */
-#messages-container { gap: 10px; }
-.message.mine + .message.other,
-.message.other + .message.mine { margin-top: 10px; }
+#messages-container {
+    gap: 10px;
+}
+
+.message.mine+.message.other,
+.message.other+.message.mine {
+    margin-top: 10px;
+}
 
 .message {
     position: relative;
@@ -200,10 +535,28 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     -webkit-touch-callout: none;
 }
 
-.message.mine { border-top-right-radius: 3px; border-bottom-right-radius: 12px; }
-.message.other { border-top-left-radius: 3px; border-bottom-left-radius: 12px; }
-.message > p { display: inline; white-space: pre-wrap; }
-.msg-time { float: right; margin: 7px -3px 0 10px; font-size: 10px; line-height: 14px; opacity: 0.7; }
+.message.mine {
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 12px;
+}
+
+.message.other {
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 12px;
+}
+
+.message>p {
+    display: inline;
+    white-space: pre-wrap;
+}
+
+.msg-time {
+    float: right;
+    margin: 7px -3px 0 10px;
+    font-size: 10px;
+    line-height: 14px;
+    opacity: 0.7;
+}
 
 /* Laptop: show arrow on mouse hover */
 .msg-arrow {
@@ -218,13 +571,28 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     opacity: 0;
 }
 
-.message.mine .msg-arrow { background: var(--accent); }
-.message.other .msg-arrow { background: var(--panel); }
-.message:hover .msg-arrow, .msg-arrow:focus-visible { opacity: 1; }
+.message.mine .msg-arrow {
+    background: var(--accent);
+}
+
+.message.other .msg-arrow {
+    background: var(--panel);
+}
+
+.message:hover .msg-arrow,
+.msg-arrow:focus-visible {
+    opacity: 1;
+}
 
 @media (hover: none) {
-    .message { -webkit-user-select: none; user-select: none; }
-    .msg-arrow { display: none; }
+    .message {
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    .msg-arrow {
+        display: none;
+    }
 }
 
 .msg-menu {
@@ -238,8 +606,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
 }
 
-.msg-menu button { display: block; padding: 10px 12px; background: var(--panel); color: var(--text); font-weight: 500; text-align: left; }
-.msg-menu button.danger { color: #c81e1e; }
+.msg-menu button {
+    display: block;
+    padding: 10px 12px;
+    background: var(--panel);
+    color: var(--text);
+    font-weight: 500;
+    text-align: left;
+}
+
+.msg-menu button.danger {
+    color: #c81e1e;
+}
+
 /* ===== Join screen: phone & 3D Vector Hero ===== */
 #setup-screen {
     display: flex;
@@ -250,6 +629,13 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     padding: 0;
 }
 
+.error-msg {
+    display: block;
+    margin: -6px 0 12px 4px;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 500;
+}
 .hero {
     position: relative;
     display: flex;
@@ -274,7 +660,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     height: 170px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #93c5fd, #2563eb 55%, #1e1b4b 100%);
-    box-shadow: 
+    box-shadow:
         0 20px 40px rgba(15, 23, 42, 0.45),
         inset -8px -8px 18px rgba(0, 0, 0, 0.35),
         inset 6px 6px 14px rgba(255, 255, 255, 0.55);
@@ -299,30 +685,16 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* 3D Extruded Heading */
 /* 1. Soft Warm Gold / Cream (Blue par sabse natural aur classy contrast) */
-.hero h1 {
-    font-size: 38px;
-    font-weight: 700;
-    color: #fde047; /* Soft Golden Yellow */
-    text-shadow: 0 4px 14px rgba(15, 23, 42, 0.45);
-}
-
-/* 2. Fresh Cyan / Aqua (Modern Tech Blue combination) */
-.hero h1 {
-    font-size: 38px;
-    font-weight: 700;
-    color: #f7f7f7e3;
-    text-shadow: 4px 1px 5px rgb(211 168 25);
-}
 
 /* 3. Ice Sky Blue (Subtle Monochrome combination) */
 .hero h1 {
     font-size: 38px;
     font-weight: 700;
-    color: #f7f7f7e3;
-    text-shadow: 4px 1px 5px rgb(211 168 25);
+    color: #fffffff5;
+  text-shadow: 4px 1px 5px rgb(211 168 25);
 }
 
-.hero > p {
+.hero>p {
     margin-top: 8px;
     max-width: 30ch;
     color: #dbeafe;
@@ -350,7 +722,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     height: 26px;
     border-radius: 50%;
     background: radial-gradient(circle at 30% 30%, #6ee7b7, #10b981 65%, #064e3b 100%);
-    box-shadow: 
+    box-shadow:
         0 8px 16px rgba(16, 185, 129, 0.45),
         inset 2px 2px 5px rgba(255, 255, 255, 0.7);
     z-index: 2;
@@ -369,7 +741,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     color: #ffffff;
     font-size: 14px;
     font-weight: 500;
-    box-shadow: 
+    box-shadow:
         0 12px 24px rgba(15, 23, 42, 0.28),
         0 3px 0 rgba(255, 255, 255, 0.15),
         inset 0 1px 1px rgba(255, 255, 255, 0.45);
@@ -377,21 +749,23 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
 
 /* Outgoing Bubble: 3D White Clay Pill */
-.demo span + span {
+.demo span+span {
     align-self: flex-end;
     border-radius: 16px 16px 4px 16px;
     background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
     border: 1px solid #ffffff;
     color: #1e3a8a;
     font-weight: 600;
-    box-shadow: 
+    box-shadow:
         0 14px 28px rgba(15, 23, 42, 0.32),
         0 4px 0 #bfdbfe,
         inset 0 2px 2px #ffffff;
     transform: rotateY(-7deg) rotateX(3deg);
 }
 
-.join-form { padding: 24px 20px; }
+.join-form {
+    padding: 31px 11px;
+}
 
 .join-form h2 {
     position: relative;
@@ -418,7 +792,10 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 
 
-#chat-id-input::placeholder { font-family: 'Poppins', sans-serif; letter-spacing: normal; }
+#chat-id-input::placeholder {
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: normal;
+}
 
 /* ===== Join screen: laptop (two columns) ===== */
 @media (min-width: 768px) {
@@ -428,9 +805,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         min-height: 520px;
     }
 
-    .hero { padding: 48px 40px; }
-    .hero h1 { font-size: 40px; }
-    .join-form { align-self: center; padding: 48px 40px; }
+    .hero {
+        padding: 48px 40px;
+    }
+
+    .hero h1 {
+        font-size: 40px;
+    }
+
+    .join-form {
+        align-self: center;
+        padding: 48px 40px;
+    }
 }
 
 /* ===== Bubble width: fits the message, like WhatsApp ===== */
@@ -441,17 +827,19 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     padding: 6px 10px 6px 12px;
 }
 
-#messages-container .msg-time { margin-left: 12px; }
+#messages-container .msg-time {
+    margin-left: 12px;
+}
 
 /* ===== Read more ===== */
-.message > p.clamp {
+.message>p.clamp {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 8;
     overflow: hidden;
 }
 
-.message > .read-more {
+.message>.read-more {
     display: inline-block;
     width: auto;
     margin-top: 4px;
@@ -461,4 +849,30 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     font-size: 13px;
 }
 
-.message.mine > .read-more { color: #fff; text-decoration: underline; }
+.message.mine>.read-more {
+    color: #fff;
+    text-decoration: underline;
+}
+
+
+
+
+
+/* Photo ke sath wale caption ko next line par rakhne ke liye */
+.message .msg-photo + p {
+    display: block;
+    margin-top: 6px;
+}
+
+/* Fullscreen Photo Viewer ke niche caption */
+.photo-modal-caption {
+    max-width: 90%;
+    margin-top: 14px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 14px;
+    text-align: center;
+    word-break: break-word;
+}

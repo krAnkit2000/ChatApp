@@ -6,13 +6,16 @@ import firebaseConfig from './firebase.js';
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-const LIFETIME = 60000; // 60 sec baad message database se delete
+const LIFETIME = 60000; // 
 const myId = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 let currentUser = "";
 let currentChatId = "";
 let replyToMessage = null;
 let serverOffset = 0;
+let pendingPhotoData = null;
+let isViewOnce = false;
+let activeViewOnceKey = null;
 const localMessages = {};
 
 const $ = (id) => document.getElementById(id);
@@ -22,22 +25,79 @@ const usernameInput = $('username');
 const chatIdInput = $('chat-id-input');
 const messagesContainer = $('messages-container');
 const messageInput = $('message-input');
+const generateIdBtn = $('generate-id-btn');
+const idError = $('id-error');
+
+const photoInput = $('photo-input');
+const attachBtn = $('attach-btn');
+const previewModal = $('preview-modal');
+const previewModalImg = $('preview-modal-img');
+const previewCaption = $('preview-caption');
+const previewVoBtn = $('preview-vo-btn');
+const confirmSendPhoto = $('confirm-send-photo');
+const photoModal = $('photo-modal');
+const photoModalImg = $('photo-modal-img');
 
 onValue(ref(db, '.info/serverTimeOffset'), (s) => { serverOffset = s.val() || 0; });
 
 // ----- Setup screen -----
-$('generate-id-btn').addEventListener('click', () => {
+chatIdInput.addEventListener('input', () => {
+    const val = chatIdInput.value.trim();
+    generateIdBtn.classList.toggle('hidden', val.length > 0);
+
+    if (val.length >= 4 && idError) {
+        idError.classList.add('hidden');
+        chatIdInput.style.borderColor = '';
+    }
+});
+
+generateIdBtn.addEventListener('click', () => {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789';
     chatIdInput.value = Array.from({ length: 8 },
         () => chars[Math.floor(Math.random() * chars.length)]).join('');
+
+    generateIdBtn.classList.add('hidden');
+    if (idError) idError.classList.add('hidden');
+    chatIdInput.style.borderColor = '';
 });
 
-$('join-btn').addEventListener('click', () => {
+$('join-btn').addEventListener('click', (e) => {
+    e.preventDefault();
     const name = usernameInput.value.trim();
     const room = chatIdInput.value.trim().toUpperCase();
-    if (!name || !room) return alert("Details bhariye!");
-    if (!/^[A-Z0-9_-]+$/.test(room)) return alert("Chat ID mein sirf letters, numbers, - aur _ use karein.");
 
+    if (!name) {
+        alert("Please enter your name.");
+        usernameInput.focus();
+        return;
+    }
+
+    if (room.length < 4) {
+        const msg = "Enter at least 4 letters, numbers, or a mix of both.";
+        if (idError) {
+            idError.textContent = msg;
+            idError.classList.remove('hidden');
+        } else {
+            alert(msg);
+        }
+        chatIdInput.style.borderColor = '#dc2626';
+        chatIdInput.focus();
+        return;
+    }
+
+    if (!/^[A-Z0-9_-]+$/.test(room)) {
+        const msg = "Use only letters, numbers, - or _.";
+        if (idError) {
+            idError.textContent = msg;
+            idError.classList.remove('hidden');
+        } else {
+            alert(msg);
+        }
+        chatIdInput.style.borderColor = '#dc2626';
+        return;
+    }
+
+    if (idError) idError.classList.add('hidden');
     currentUser = name;
     currentChatId = room;
     setupScreen.classList.add('hidden');
@@ -46,7 +106,106 @@ $('join-btn').addEventListener('click', () => {
     listenMessages();
 });
 
-// ----- Send -----
+// ----- Photo Select -> Preview Modal -> Send -----
+function compressImage(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+                const maxW = 800;
+                const scale = Math.min(1, maxW / img.width);
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL('image/jpeg', 0.72));
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+if (attachBtn && photoInput) {
+    attachBtn.addEventListener('click', () => photoInput.click());
+
+    photoInput.addEventListener('change', async () => {
+        const file = photoInput.files[0];
+        photoInput.value = '';
+        if (!file || !file.type.startsWith('image/')) return;
+
+        try {
+            attachBtn.disabled = true;
+            pendingPhotoData = await compressImage(file);
+            isViewOnce = false;
+            previewVoBtn?.classList.remove('active');
+            previewCaption.value = messageInput.value.trim();
+            previewModalImg.src = pendingPhotoData;
+            previewModal.classList.remove('hidden');
+            previewCaption.focus();
+        } catch (err) {
+            showError(err);
+        } finally {
+            attachBtn.disabled = false;
+        }
+    });
+}
+
+previewVoBtn?.addEventListener('click', () => {
+    isViewOnce = !isViewOnce;
+    previewVoBtn.classList.toggle('active', isViewOnce);
+});
+
+function closePreviewModal() {
+    if (!previewModal) return;
+    previewModal.classList.add('hidden');
+    previewModalImg.src = '';
+    pendingPhotoData = null;
+    isViewOnce = false;
+    previewVoBtn?.classList.remove('active');
+}
+
+$('close-preview-modal')?.addEventListener('click', closePreviewModal);
+
+async function sendPendingPhoto() {
+    if (!pendingPhotoData) return;
+    const imageData = pendingPhotoData;
+    const caption = previewCaption.value.trim();
+    const viewOnceFlag = isViewOnce;
+    const reply = replyToMessage;
+
+    closePreviewModal();
+    messageInput.value = '';
+    cancelReply();
+
+    try {
+        await set(push(ref(db, 'messages/' + currentChatId)), {
+            uid: myId,
+            user: currentUser,
+            text: caption,
+            image: imageData,
+            viewOnce: viewOnceFlag,
+            opened: false,
+            createdAt: serverTimestamp(),
+            replyTo: reply
+        });
+    } catch (err) {
+        showError(err);
+    }
+}
+
+confirmSendPhoto?.addEventListener('click', sendPendingPhoto);
+previewCaption?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        sendPendingPhoto();
+    }
+});
+
+// ----- Send Text -----
 function sendMessage() {
     const text = messageInput.value.trim();
     if (!text) return;
@@ -93,8 +252,18 @@ function handleMessage(snap) {
         return;
     }
 
+    // View-Once photo open hone par sabki screen par "Opened" update karo
     if (localMessages[key]) {
+        const wasOpened = localMessages[key].opened;
         localMessages[key] = data;
+        if (!wasOpened && data.opened) {
+            const pill = $(`msg-${key}`)?.querySelector('.view-once-pill');
+            if (pill) {
+                pill.classList.add('opened');
+                pill.innerHTML = '<span class="vo-badge">1</span> Opened';
+                pill.onclick = null;
+            }
+        }
         return;
     }
 
@@ -130,6 +299,30 @@ function renderMessage(data, key) {
         msg.append(box);
     }
 
+    // Photo rendering (Normal vs View Once)
+    if (data.image) {
+        if (data.viewOnce) {
+            const pill = el('div', `view-once-pill ${data.opened ? 'opened' : ''}`);
+            pill.innerHTML = data.opened
+                ? '<span class="vo-badge">1</span> Opened'
+                : '<span class="vo-badge">1</span> Photo';
+
+            if (!data.opened) {
+                pill.onclick = () => {
+                    if (isMine) return alert("View Once photo sirf receiver khol sakta hai.");
+                    openPhotoModal(data, key, true);
+                };
+            }
+            msg.append(pill);
+        } else {
+            const img = el('img', 'msg-photo');
+            img.src = data.image;
+            img.alt = 'Photo';
+            img.onclick = () => openPhotoModal(data, key, false);
+            msg.append(img);
+        }
+    }
+
     const time = new Date(data.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const arrow = el('button', 'msg-arrow', '⌄');
     arrow.setAttribute('aria-label', 'Message options');
@@ -138,17 +331,69 @@ function renderMessage(data, key) {
         openMenu(key, r.left, r.bottom);
     };
 
-    msg.append(el('p', '', data.text), el('span', 'msg-time', time), arrow);
+    // View Once photo ka caption bahar bubble mein nahi dikhega (sirf open karne par dikhega)
+    const showCaptionInBubble = data.text && !(data.image && data.viewOnce);
+    if (showCaptionInBubble) msg.append(el('p', '', data.text));
+
+    msg.append(el('span', 'msg-time', time), arrow);
+
     addLongPress(msg, key);
     addSwipe(msg, key);
     messagesContainer.append(msg);
-    addReadMore(msg);
+    if (showCaptionInBubble) addReadMore(msg);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
+
+// ----- Photo Fullscreen Viewer -----
+function openPhotoModal(data, key, isOneTime) {
+    if (!photoModal || !photoModalImg) return;
+    $('photo-modal-user').textContent = `${data.user}${isOneTime ? ' • View Once' : ''}`;
+    photoModalImg.src = data.image;
+
+    const capEl = $('photo-modal-caption');
+    if (capEl) {
+        if (data.text) {
+            capEl.textContent = data.text;
+            capEl.classList.remove('hidden');
+        } else {
+            capEl.textContent = '';
+            capEl.classList.add('hidden');
+        }
+    }
+
+    photoModal.classList.remove('hidden');
+    activeViewOnceKey = isOneTime ? key : null;
+}
+
+function closePhotoModal() {
+    if (!photoModal || !photoModalImg) return;
+    photoModal.classList.add('hidden');
+    photoModalImg.src = '';
+
+    const capEl = $('photo-modal-caption');
+    if (capEl) {
+        capEl.textContent = '';
+        capEl.classList.add('hidden');
+    }
+
+    // View Once close hote hi image aur caption dono Firebase se delete + "Opened" mark
+    if (activeViewOnceKey) {
+        const key = activeViewOnceKey;
+        activeViewOnceKey = null;
+        update(ref(db, `messages/${currentChatId}/${key}`), {
+            opened: true,
+            image: null,
+            text: ''
+        }).catch(showError);
+    }
+}
+
+$('close-photo-modal')?.addEventListener('click', closePhotoModal);
 
 // ----- Read more -----
 function addReadMore(msg) {
     const text = msg.querySelector(':scope > p');
+    if (!text) return;
     text.classList.add('clamp');
     if (text.scrollHeight <= text.clientHeight + 2) {
         text.classList.remove('clamp'); // chhota message
@@ -189,8 +434,9 @@ function addSwipe(node, key) {
 function setReply(key) {
     const m = localMessages[key];
     if (!m) return;
-    replyToMessage = { user: m.user, text: m.text };
-    $('reply-text').textContent = `${m.user}: ${m.text}`;
+    const preview = (m.image && m.viewOnce) ? '📷 Photo' : (m.text || (m.image ? '📷 Photo' : ''));
+    replyToMessage = { user: m.user, text: preview };
+    $('reply-text').textContent = `${m.user}: ${preview}`;
     $('reply-bar').classList.remove('hidden');
     messageInput.focus();
 }
@@ -220,7 +466,9 @@ function openMenu(key, x, y) {
     };
 
     add('Reply', () => setReply(key));
-    add('Copy', () => navigator.clipboard.writeText(m.text).catch(console.error));
+    if (m.text && !(m.image && m.viewOnce)) {
+        add('Copy', () => navigator.clipboard.writeText(m.text).catch(console.error));
+    }
     add('Delete for me', () => deleteForMe(key), 'danger');
     if (m.uid === myId) add('Delete for everyone', () => deleteForEveryone(key), 'danger');
 
@@ -249,7 +497,7 @@ function addLongPress(node, key) {
     node.addEventListener('touchcancel', stop);
     // Phone par simple tap se bhi menu khule
     node.addEventListener('click', (e) => {
-        if (e.target.closest('button') || !matchMedia('(hover: none)').matches) return;
+        if (e.target.closest('button, img, .view-once-pill') || !matchMedia('(hover: none)').matches) return;
         openMenu(key, e.clientX, e.clientY);
     });
     node.addEventListener('contextmenu', (e) => {
@@ -277,21 +525,3 @@ function showError(error) {
 }
 
 $('leave-btn').addEventListener('click', () => window.location.reload());
-
-// ----- Setup screen -----
-const generateIdBtn = $('generate-id-btn');
-
-// Jaise hi Secret Chat ID box mein kuch type ho, Generate button hide ho jaye
-chatIdInput.addEventListener('input', () => {
-    const hasText = chatIdInput.value.trim().length > 0;
-    generateIdBtn.classList.toggle('hidden', hasText);
-});
-
-generateIdBtn.addEventListener('click', () => {
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789';
-    chatIdInput.value = Array.from({ length: 8 },
-        () => chars[Math.floor(Math.random() * chars.length)]).join('');
-    
-    // ID generate hone ke baad bhi Generate button hide ho jaye aur sirf Join Chat dikhe
-    generateIdBtn.classList.add('hidden');
-});
