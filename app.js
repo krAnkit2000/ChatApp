@@ -48,7 +48,7 @@ const SOUNDS = {
     bell:  [[1318, 0, 0.5, 'sine'], [1760, 0.05, 0.45, 'sine']],
     chime: [[784, 0, 0.2, 'sine'], [988, 0.15, 0.2, 'sine'], [1319, 0.3, 0.3, 'sine']]
 };
-const SOUND = 'bell';
+const SOUND = 'chime';
 
 onValue(ref(db, '.info/serverTimeOffset'), (s) => { serverOffset = s.val() || 0; });
 
