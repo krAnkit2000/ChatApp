@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
     <title>Chat-App</title>
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
     <link rel="shortcut icon" href="https://cdn-icons-png.flaticon.com/512/9374/9374926.png" type="image/x-icon">
 </head>
 <body>
@@ -52,8 +52,7 @@
                         <polyline points="21 15 16 10 5 21"></polyline>
                     </svg>
                 </button>
-                <input type="text" id="message-input" placeholder="Type a message..." autocomplete="off" maxlength="1000">
-            </div>
+<textarea id="message-input" rows="1" data-gramm="false" placeholder="Type a message..." autocomplete="off" maxlength="1000"></textarea>            </div>
             <button id="send-btn" class="btn-primary">Send</button>
         </div>
     </div>
@@ -87,5 +86,6 @@
 
    
 </body>
- <script type="module" src="app.js?v=7"></script>
+ <script type="module" src="app.js?v=8"></script>
+ <script type="module" src="Service Worker.js?v=8"></script>
 </html>

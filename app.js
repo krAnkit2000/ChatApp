@@ -1,22 +1,26 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-import { getDatabase, ref, push, set, update, remove, onValue, onChildAdded, onChildChanged, serverTimestamp }
+import { getDatabase, ref, push, set, update, remove, onValue, onChildAdded, onChildChanged, onDisconnect, serverTimestamp }
     from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 import firebaseConfig from './firebase.js';
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-const LIFETIME = 60000; // 
+const LIFETIME = 60000; // messages are deleted from the database after 60 sec
 const myId = Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 let currentUser = "";
 let currentChatId = "";
 let replyToMessage = null;
+let editingKey = null;
 let serverOffset = 0;
 let pendingPhotoData = null;
 let isViewOnce = false;
 let activeViewOnceKey = null;
+let wasOffline = false;
+let audioCtx = null;
 const localMessages = {};
+const unread = new Set();
 
 const $ = (id) => document.getElementById(id);
 const setupScreen = $('setup-screen');
@@ -38,7 +42,75 @@ const confirmSendPhoto = $('confirm-send-photo');
 const photoModal = $('photo-modal');
 const photoModalImg = $('photo-modal-img');
 
+const SOUNDS = {
+    ding:  [[880, 0, 0.22, 'sine'], [1175, 0.13, 0.22, 'sine']],
+    pop:   [[600, 0, 0.12, 'triangle']],
+    bell:  [[1318, 0, 0.5, 'sine'], [1760, 0.05, 0.45, 'sine']],
+    chime: [[784, 0, 0.2, 'sine'], [988, 0.15, 0.2, 'sine'], [1319, 0.3, 0.3, 'sine']]
+};
+const SOUND = 'bell';
+
 onValue(ref(db, '.info/serverTimeOffset'), (s) => { serverOffset = s.val() || 0; });
+
+// ----- Online / offline status -----
+function announce(event) {
+    set(push(ref(db, 'messages/' + currentChatId)), {
+        system: true, event, uid: myId, user: currentUser, createdAt: serverTimestamp()
+    }).catch(showError);
+}
+
+// If this device disconnects (tab closed, no internet), the server posts "went offline"
+function armOfflineNotice() {
+    onDisconnect(push(ref(db, 'messages/' + currentChatId))).set({
+        system: true, event: 'offline', uid: myId, user: currentUser, createdAt: serverTimestamp()
+    }).catch(console.error);
+}
+
+onValue(ref(db, '.info/connected'), (s) => {
+    if (!currentChatId) return;
+    if (s.val()) {
+        armOfflineNotice();
+        if (wasOffline) { wasOffline = false; announce('online'); }
+    } else {
+        wasOffline = true;
+    }
+});
+
+// ----- Sound + notifications -----
+function unlockAudio() {
+    try {
+        audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+        audioCtx.resume?.();
+    } catch {}
+}
+
+function beep() {
+    try {
+        unlockAudio();
+        const t = audioCtx.currentTime;
+        SOUNDS[SOUND].forEach(([freq, delay, len, type]) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.setValueAtTime(0.0001, t + delay);
+            gain.gain.exponentialRampToValueAtTime(0.2, t + delay + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + delay + len);
+            osc.start(t + delay);
+            osc.stop(t + delay + len + 0.03);
+        });
+    } catch {}
+}
+async function notify(title, body) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    try {
+        const reg = await navigator.serviceWorker?.getRegistration();
+        if (reg) reg.showNotification(title, { body, tag: 'chat-msg' });
+        else new Notification(title, { body, tag: 'chat-msg' });
+    } catch (err) { console.error(err); }
+}
 
 // ----- Setup screen -----
 chatIdInput.addEventListener('input', () => {
@@ -103,7 +175,15 @@ $('join-btn').addEventListener('click', (e) => {
     setupScreen.classList.add('hidden');
     chatScreen.classList.remove('hidden');
     $('display-chat-id').textContent = room;
+
+    // Runs inside the click, so the browser allows sound and notification permission
+    unlockAudio();
+    if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+    navigator.serviceWorker?.register('sw.js').catch(console.error);
+
     listenMessages();
+    armOfflineNotice();
+    announce('joined');
 });
 
 // ----- Photo Select -> Preview Modal -> Send -----
@@ -178,7 +258,7 @@ async function sendPendingPhoto() {
     const reply = replyToMessage;
 
     closePreviewModal();
-    messageInput.value = '';
+    messageInput.value = ''; autoGrow();
     cancelReply();
 
     try {
@@ -205,13 +285,24 @@ previewCaption?.addEventListener('keydown', (e) => {
     }
 });
 
-// ----- Send Text -----
+// ----- Send Text (or save an edit) -----
 function sendMessage() {
     const text = messageInput.value.trim();
     if (!text) return;
 
+    if (editingKey) {
+        const key = editingKey;
+        const changed = text !== localMessages[key]?.text;
+        cancelReply();
+        messageInput.value = ''; autoGrow();
+        if (changed) {
+            update(ref(db, `messages/${currentChatId}/${key}`), { text, edited: true }).catch(showError);
+        }
+        return;
+    }
+
     const reply = replyToMessage;
-    messageInput.value = '';
+    messageInput.value = ''; autoGrow();
     cancelReply();
     messageInput.focus();
 
@@ -224,9 +315,15 @@ function sendMessage() {
     }).catch(showError);
 }
 
+function autoGrow() {
+    messageInput.style.height = 'auto';
+    messageInput.style.height = Math.min(messageInput.scrollHeight, 120) + 'px';
+}
+messageInput.addEventListener('input', autoGrow);
+
 $('send-btn').addEventListener('click', sendMessage);
 messageInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(hover: hover)').matches) {
         e.preventDefault();
         sendMessage();
     }
@@ -239,12 +336,36 @@ function listenMessages() {
     onChildChanged(roomRef, handleMessage, showError);
 }
 
+const isActive = () => document.visibilityState === 'visible' && document.hasFocus();
+
+// Tell the sender: delivered (always) and read (only if this chat is on screen)
+function sendReceipt(key, age) {
+    if (age > LIFETIME - 2000) return; // about to expire, a write would recreate the message
+    const patch = { [`deliveredTo/${myId}`]: true };
+    if (isActive()) patch[`readBy/${myId}`] = true;
+    else unread.add(key);
+    update(ref(db, `messages/${currentChatId}/${key}`), patch).catch(console.error);
+}
+
+function markAllRead() {
+    if (!isActive()) return;
+    unread.forEach((key) => {
+        const m = localMessages[key];
+        if (m && Date.now() + serverOffset - m.createdAt < LIFETIME - 2000) {
+            update(ref(db, `messages/${currentChatId}/${key}`), { [`readBy/${myId}`]: true }).catch(console.error);
+        }
+    });
+    unread.clear();
+}
+document.addEventListener('visibilitychange', markAllRead);
+window.addEventListener('focus', markAllRead);
+
 function handleMessage(snap) {
     const key = snap.key;
     const data = snap.val();
     const msgRef = ref(db, `messages/${currentChatId}/${key}`);
 
-    // Kisi ne delete kiya: sabki screen se hatao
+    // Someone deleted it: remove from every screen
     if (data.deleted) {
         delete localMessages[key];
         $(`msg-${key}`)?.remove();
@@ -252,11 +373,18 @@ function handleMessage(snap) {
         return;
     }
 
-    // View-Once photo open hone par sabki screen par "Opened" update karo
+    // Leftover node without a sender (late receipt write): clean it up
+    if (!data.uid) {
+        remove(msgRef).catch(console.error);
+        return;
+    }
+
     if (localMessages[key]) {
-        const wasOpened = localMessages[key].opened;
+        const old = localMessages[key];
         localMessages[key] = data;
-        if (!wasOpened && data.opened) {
+
+        // View Once photo was opened: update "Opened" on every screen
+        if (!old.opened && data.opened) {
             const pill = $(`msg-${key}`)?.querySelector('.view-once-pill');
             if (pill) {
                 pill.classList.add('opened');
@@ -264,6 +392,8 @@ function handleMessage(snap) {
                 pill.onclick = null;
             }
         }
+        if (old.text !== data.text) refreshText(key, data);
+        paintMeta(key); // ticks and "edited"
         return;
     }
 
@@ -276,9 +406,17 @@ function handleMessage(snap) {
     localMessages[key] = data;
     renderMessage(data, key);
     setTimeout(() => remove(msgRef).catch(showError), LIFETIME - Math.max(age, 0));
+
+    if (data.uid !== myId && !data.system) {
+        sendReceipt(key, age);
+        if (age < 4000) { // a fresh message, not history loaded when joining
+            beep();
+            if (document.hidden) notify(data.user, data.image ? '📷 Photo' : (data.text || '').slice(0, 120));
+        }
+    }
 }
 
-// textContent use kiya hai taaki koi message mein HTML/script na chala sake
+// textContent is used so nobody can run HTML/script through a message
 function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -286,7 +424,41 @@ function el(tag, className, text) {
     return node;
 }
 
+function renderSystem(data, key) {
+    const labels = { joined: 'joined the chat', offline: 'went offline', online: 'is back online' };
+    const who = data.uid === myId ? 'You' : data.user;
+    const pill = el('div', 'sys-msg', `${who} ${labels[data.event] || ''}`);
+    pill.id = `msg-${key}`;
+    messagesContainer.append(pill);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+}
+
+// Time, "edited" label and ticks (✓ sent, ✓✓ delivered, blue ✓✓ read)
+function paintMeta(key) {
+    const m = localMessages[key];
+    const box = $(`msg-${key}`)?.querySelector('.msg-time');
+    if (!m || !box) return;
+    const time = new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    box.textContent = (m.edited ? 'edited · ' : '') + time;
+    if (m.uid === myId) {
+        const read = !!m.readBy, delivered = !!m.deliveredTo;
+        box.append(el('span', `tick${read ? ' read' : ''}`, read || delivered ? '✓✓' : '✓'));
+    }
+}
+
+function refreshText(key, data) {
+    const msg = $(`msg-${key}`);
+    const p = msg?.querySelector(':scope > p');
+    if (!p) return;
+    p.textContent = data.text;
+    msg.querySelector(':scope > .read-more')?.remove();
+    p.classList.remove('clamp');
+    addReadMore(msg);
+}
+
 function renderMessage(data, key) {
+    if (data.system) return renderSystem(data, key);
+
     const isMine = data.uid === myId;
     const msg = el('div', `message ${isMine ? 'mine' : 'other'}`);
     msg.id = `msg-${key}`;
@@ -299,7 +471,7 @@ function renderMessage(data, key) {
         msg.append(box);
     }
 
-    // Photo rendering (Normal vs View Once)
+    // Photo (normal or View Once)
     if (data.image) {
         if (data.viewOnce) {
             const pill = el('div', `view-once-pill ${data.opened ? 'opened' : ''}`);
@@ -309,7 +481,7 @@ function renderMessage(data, key) {
 
             if (!data.opened) {
                 pill.onclick = () => {
-                    if (isMine) return alert("View Once photo sirf receiver khol sakta hai.");
+                    if (isMine) return alert("View Once media cannot be previewed by the sender.");
                     openPhotoModal(data, key, true);
                 };
             }
@@ -323,7 +495,6 @@ function renderMessage(data, key) {
         }
     }
 
-    const time = new Date(data.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const arrow = el('button', 'msg-arrow', '⌄');
     arrow.setAttribute('aria-label', 'Message options');
     arrow.onclick = () => {
@@ -331,15 +502,16 @@ function renderMessage(data, key) {
         openMenu(key, r.left, r.bottom);
     };
 
-    // View Once photo ka caption bahar bubble mein nahi dikhega (sirf open karne par dikhega)
+    // A View Once caption is only shown after opening, not in the bubble
     const showCaptionInBubble = data.text && !(data.image && data.viewOnce);
     if (showCaptionInBubble) msg.append(el('p', '', data.text));
 
-    msg.append(el('span', 'msg-time', time), arrow);
+    msg.append(el('span', 'msg-time', ''), arrow);
 
     addLongPress(msg, key);
     addSwipe(msg, key);
     messagesContainer.append(msg);
+    paintMeta(key);
     if (showCaptionInBubble) addReadMore(msg);
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
@@ -376,7 +548,7 @@ function closePhotoModal() {
         capEl.classList.add('hidden');
     }
 
-    // View Once close hote hi image aur caption dono Firebase se delete + "Opened" mark
+    // Closing a View Once photo deletes image + caption from Firebase and marks it "Opened"
     if (activeViewOnceKey) {
         const key = activeViewOnceKey;
         activeViewOnceKey = null;
@@ -396,7 +568,7 @@ function addReadMore(msg) {
     if (!text) return;
     text.classList.add('clamp');
     if (text.scrollHeight <= text.clientHeight + 2) {
-        text.classList.remove('clamp'); // chhota message
+        text.classList.remove('clamp'); // short message
         return;
     }
     const btn = el('button', 'read-more', 'Read more');
@@ -430,10 +602,12 @@ function addSwipe(node, key) {
     node.addEventListener('touchcancel', () => { dx = 0; end(); });
 }
 
-// ----- Reply / Delete -----
+// ----- Reply / Edit -----
 function setReply(key) {
     const m = localMessages[key];
     if (!m) return;
+    if (editingKey) messageInput.value = ''; autoGrow(); // leaving edit mode
+    cancelReply();
     const preview = (m.image && m.viewOnce) ? '📷 Photo' : (m.text || (m.image ? '📷 Photo' : ''));
     replyToMessage = { user: m.user, text: preview };
     $('reply-text').textContent = `${m.user}: ${preview}`;
@@ -441,13 +615,29 @@ function setReply(key) {
     messageInput.focus();
 }
 
+function startEdit(key) {
+    const m = localMessages[key];
+    if (!m) return;
+    cancelReply();
+    editingKey = key;
+    messageInput.value = m.text; autoGrow();
+    $('reply-text').textContent = '✏️ Editing message';
+    $('reply-bar').classList.remove('hidden');
+    messageInput.focus();
+}
+
 function cancelReply() {
     replyToMessage = null;
+    editingKey = null;
     $('reply-bar').classList.add('hidden');
 }
-$('cancel-reply').addEventListener('click', cancelReply);
 
-// ----- WhatsApp jaisa menu -----
+$('cancel-reply').addEventListener('click', () => {
+    if (editingKey) messageInput.value = ''; autoGrow();
+    cancelReply();
+});
+
+// ----- WhatsApp-style menu -----
 function closeMenu() {
     $('msg-menu')?.remove();
 }
@@ -469,11 +659,12 @@ function openMenu(key, x, y) {
     if (m.text && !(m.image && m.viewOnce)) {
         add('Copy', () => navigator.clipboard.writeText(m.text).catch(console.error));
     }
+    if (m.uid === myId && m.text && !m.image) add('Edit', () => startEdit(key));
     add('Delete for me', () => deleteForMe(key), 'danger');
     if (m.uid === myId) add('Delete for everyone', () => deleteForEveryone(key), 'danger');
 
     document.body.append(menu);
-    // Menu chat box ke andar hi rahe; neeche jagah na ho to upar khule
+    // Keep the menu inside the chat box; open upwards if there is no room below
     const box = chatScreen.getBoundingClientRect();
     const w = menu.offsetWidth, h = menu.offsetHeight;
     const left = x + w > box.right - 8 ? x - w : x;
@@ -495,7 +686,7 @@ function addLongPress(node, key) {
     }, { passive: true });
     node.addEventListener('touchend', stop);
     node.addEventListener('touchcancel', stop);
-    // Phone par simple tap se bhi menu khule
+    // On phones a simple tap opens the menu too
     node.addEventListener('click', (e) => {
         if (e.target.closest('button, img, .view-once-pill') || !matchMedia('(hover: none)').matches) return;
         openMenu(key, e.clientX, e.clientY);
@@ -512,7 +703,7 @@ document.addEventListener('pointerdown', (e) => {
 messagesContainer.addEventListener('scroll', closeMenu);
 
 function deleteForMe(key) {
-    $(`msg-${key}`)?.remove(); // localMessages mein rehta hai, isliye dobara nahi aayega
+    $(`msg-${key}`)?.remove();
 }
 
 function deleteForEveryone(key) {
